@@ -1,0 +1,27 @@
+on:
+  workflow_dispatch:
+    inputs:
+      terraform_version:
+        description: 'Terraform version to use'
+        required: true
+      terragrunt_version:
+        description: 'Terragrunt version to use'
+        required: true
+      terramate_version:
+        description: 'Terramate version to use'
+        required: true
+
+env:
+  TERRAFORM_VERSION: ${{ inputs.terraform_version }}
+  TERRAGRUNT_VERSION: ${{ inputs.terragrunt_version }}
+  TERRAMATE_VERSION: ${{ inputs.terramate_version }}
+  TG_TF_REGISTRY_TOKEN: ${{ secrets.ARTIFACTORY_ACCESS_TOKEN }}
+  TF_TOKEN_justadvancetechnology_jfrog_io: ${{ secrets.ARTIFACTORY_ACCESS_TOKEN }}
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write
+  pull-requests: write
+
+jobs:

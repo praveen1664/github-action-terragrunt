@@ -1,0 +1,22 @@
+  %stack%:
+    runs-on: ubuntu-latest
+    needs: %needs%
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        uses: ./.github/actions/install_tools
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terragrunt_version: ${{ env.TERRAGRUNT_VERSION }}
+          terramate_version: ${{ env.TERRAMATE_VERSION }}
+
+      - name: Authenticate AWS
+        uses: ./.github/actions/authenticate_aws
+        with:
+          aws_role: ${{ vars.AWS_GITHUB_ROLE }}
+
+      - name: Run Terragrunt
+        run: |
+          terragrunt --working-dir %stack% %cmd%

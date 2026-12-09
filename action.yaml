@@ -1,0 +1,16 @@
+# action.yml
+name: 'Terragrunt generator'
+description: 'Generate Terragrunt pipeline based on changes provided by Terramate'
+inputs:
+  cmd:
+    description: 'Terragrunt command to be invoked'
+    required: false
+    default: plan
+  stacks:
+    description: 'Comma seperated list of stacks to be run'
+    required: false
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  args:
+    - ${{ inputs.cmd }}

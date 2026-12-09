@@ -1,0 +1,24 @@
+  %stack%:
+    runs-on: ubuntu-latest
+    needs: %needs%
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        uses: ./.github/actions/install_tools
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terragrunt_version: ${{ env.TERRAGRUNT_VERSION }}
+          terramate_version: ${{ env.TERRAMATE_VERSION }}
+
+      - name: Authenticate OVH
+        uses: ./.github/actions/authenticate_ovh
+        with:
+          ovh_application_key: ${{ secrets.OVH_APPLICATION_KEY }}
+          ovh_application_secret: ${{ secrets.OVH_APPLICATION_SECRET }}
+          ovh_consumer_key: ${{ secrets.OVH_CONSUMER_KEY }}
+
+      - name: Run Terragrunt
+        run: |
+          terragrunt --working-dir %stack% %cmd%

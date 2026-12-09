@@ -1,0 +1,64 @@
+name: Terragrunt CD - test
+
+on:
+  workflow_dispatch:
+    inputs:
+      terragrunt_path:
+        description: "Path to terragrunt config"
+        required: true
+      apply:
+        description: "Apply changes"
+        required: false
+        default: false
+        type: boolean
+
+env:
+  # TENV variables
+  TENV_AUTO_INSTALL: "true"
+  TFENV_TERRAFORM_VERSION: "v1.13.1"
+  TG_VERSION: "v0.86.2"
+  TG_REMOTE: 'https://justadvancetechnology.jfrog.io/artifactory/ja-generic-remote-github'
+
+  # Terragrunt variables
+  TG_TF_REGISTRY_TOKEN: ${{ secrets.ARTIFACTORY_ACCESS_TOKEN }}
+  TF_TOKEN_justadvancetechnology_jfrog_io: ${{ secrets.ARTIFACTORY_ACCESS_TOKEN }}
+
+permissions:
+  contents: read
+  id-token: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  terragrunt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate working directory
+        run: |
+          if [[ ! "${{ inputs.terragrunt_path }}" =~ ^test ]]; then
+            echo "Invalid working directory: ${{ inputs.terragrunt_path }}.  It should start with 'test'."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          # It needs to fetch longer in order for terramate to detect diffs
+          fetch-depth: 0
+
+      - name: Install tenv
+        run: |
+          LATEST_VERSION=$(curl --silent https://api.github.com/repos/tofuutils/tenv/releases/latest | jq -r .tag_name)
+          curl -O -L "https://github.com/tofuutils/tenv/releases/latest/download/tenv_${LATEST_VERSION}_amd64.deb"
+          sudo dpkg -i "tenv_${LATEST_VERSION}_amd64.deb"
+          rm "tenv_${LATEST_VERSION}_amd64.deb"
+
+      - name: Run Terragrunt
+        run: |
+          terraform --version
+          terragrunt --version
+          cd ${{ inputs.terragrunt_path }}
+          terragrunt run --all -- plan -out=tfplan
+          if [ "${{ inputs.apply }}" == "true" ]; then
+              terragrunt run --all -- apply tfplan -auto-approve
+          fi
